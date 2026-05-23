@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      margin: 0;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #0a0a0f;
+      font-family: "Space Grotesk", sans-serif;
+      color: #e2e8f0;
+    }
+    .scene {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+    }
+    #scene1 { z-index: 1; background: #0a0a0f; }
+    #scene2 { z-index: 2; background: #0a0a0f; opacity: 0; }
+    #scene3 { z-index: 3; background: #0a0a0f; opacity: 0; }
+    #scene4 { z-index: 4; background: #0a0a0f; opacity: 0; }
+
+    /* Grid Background */
+    .grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 212, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 212, 255, 0.05) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    /* Glow */
+    .glow-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 800px;
+      height: 800px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,212,255,0.12) 0%, transparent 70%);
+      transform: translate(-50%, -50%);
+    }
+
+    /* Scene 1 */
+    .s1-content {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 120px 60px;
+    }
+    .s1-title {
+      font-size: 120px;
+      font-weight: 900;
+      color: #00d4ff;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      text-align: center;
+    }
+    .s1-en {
+      font-family: "Geist Mono", monospace;
+      font-size: 32px;
+      color: #8a9bb0;
+      margin-top: 24px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .s1-sub {
+      font-size: 48px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-top: 40px;
+      text-align: center;
+    }
+    .s1-tagline {
+      font-size: 32px;
+      color: #00d4ff;
+      margin-top: 20px;
+      font-family: "Geist Mono", monospace;
+      opacity: 0.85;
+    }
+
+    /* Scene 2 - Problem */
+    .s2-content {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 100px 60px;
+    }
+    .s2-ai-core {
+      width: 180px; height: 180px;
+      border-radius: 50%;
+      border: 3px solid rgba(148, 163, 184, 0.3);
+      background: rgba(148, 163, 184, 0.08);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 80px;
+    }
+    .tool-box {
+      position: absolute;
+      width: 130px; height: 130px;
+      border-radius: 20px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 2px solid rgba(239, 68, 68, 0.35);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 48px;
+      color: #ef4444;
+      font-weight: 700;
+      font-family: "Geist Mono", monospace;
+    }
+    .s2-text {
+      text-align: center;
+      margin-top: 80px;
+    }
+    .s2-text h2 {
+      font-size: 60px;
+      font-weight: 800;
+      color: #ef4444;
+    }
+    .s2-text p {
+      font-size: 38px;
+      color: #94a3b8;
+      margin-top: 16px;
+    }
+
+    /* Scene 3 - Solution */
+    .s3-content {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 100px 60px;
+    }
+    .s3-mcp-core {
+      width: 220px; height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,212,255,0.2) 0%, rgba(0,212,255,0.05) 60%, transparent 70%);
+      border: 3px solid #00d4ff;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 60px rgba(0,212,255,0.25);
+    }
+    .s3-mcp-core span {
+      font-size: 64px;
+      font-weight: 900;
+      color: #00d4ff;
+      font-family: "Geist Mono", monospace;
+    }
+    .s3-tool-box {
+      position: absolute;
+      width: 120px; height: 120px;
+      border-radius: 20px;
+      background: rgba(0, 212, 255, 0.08);
+      border: 2px solid rgba(0, 212, 255, 0.4);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 48px;
+      color: #00d4ff;
+    }
+    .s3-connectors {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .s3-connectors line {
+      stroke: #00d4ff;
+      stroke-width: 3;
+      stroke-linecap: round;
+      opacity: 0.5;
+    }
+    .s3-primitives {
+      display: flex;
+      gap: 16px;
+      margin-top: 60px;
+    }
+    .primitive-tag {
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 26px;
+      font-family: "Geist Mono", monospace;
+      font-weight: 600;
+    }
+    .tag-resources { background: rgba(139, 92, 246, 0.12); border: 1px solid rgba(139, 92, 246, 0.35); color: #a78bfa; }
+    .tag-tools { background: rgba(0, 212, 255, 0.12); border: 1px solid rgba(0, 212, 255, 0.35); color: #00d4ff; }
+    .tag-prompts { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); color: #34d399; }
+    .s3-text {
+      text-align: center;
+      margin-top: 60px;
+    }
+    .s3-text h2 {
+      font-size: 68px;
+      font-weight: 800;
+      color: #00d4ff;
+    }
+    .s3-text p {
+      font-size: 38px;
+      color: #e2e8f0;
+      margin-top: 16px;
+    }
+
+    /* Scene 4 - Architecture */
+    .s4-content {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 100px 50px;
+    }
+    .arch-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 30px;
+      width: 100%;
+    }
+    .arch-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .arch-icon {
+      width: 140px; height: 140px;
+      border-radius: 24px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 64px;
+    }
+    .arch-label {
+      font-size: 32px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .arch-sub {
+      font-size: 22px;
+      color: #8a9bb0;
+      font-family: "Geist Mono", monospace;
+    }
+    .host-box { background: rgba(139, 92, 246, 0.12); border: 2px solid rgba(139, 92, 246, 0.4); }
+    .client-box { background: rgba(0, 212, 255, 0.12); border: 2px solid rgba(0, 212, 255, 0.4); }
+    .server-box { background: rgba(16, 185, 129, 0.12); border: 2px solid rgba(16, 185, 129, 0.4); }
+    .arch-arrow {
+      font-size: 40px;
+      color: #6b7b8f;
+      font-family: "Geist Mono", monospace;
+    }
+    .jsonrpc-tag {
+      margin-top: 50px;
+      padding: 14px 36px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 10px;
+      color: #fbbf24;
+      font-family: "Geist Mono", monospace;
+      font-size: 28px;
+      font-weight: 600;
+    }
+    .s4-end {
+      margin-top: 100px;
+      text-align: center;
+    }
+    .s4-end h2 {
+      font-size: 72px;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+    .s4-end p {
+      font-size: 44px;
+      color: #00d4ff;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="mcp-explainer" data-width="1080" data-height="1920" data-start="0" data-duration="10">
+
+    <!-- Scene 1: Title -->
+    <div id="scene1" class="scene">
+      <div class="grid-bg"></div>
+      <div class="glow-center"></div>
+      <div class="s1-content">
+        <div class="s1-title">什么是 MCP？</div>
+        <div class="s1-en">Model Context Protocol</div>
+        <div class="s1-sub">AI 的 USB-C 接口</div>
+        <div class="s1-tagline">开放标准 · 统一连接</div>
+      </div>
+    </div>
+
+    <!-- Scene 2: Problem -->
+    <div id="scene2" class="scene" data-layout-allow-overflow>
+      <div class="grid-bg"></div>
+      <div class="s2-content">
+        <div class="s2-ai-core">🧠</div>
+        <div class="tool-box" style="top: 260px; left: 110px;">GH</div>
+        <div class="tool-box" style="top: 260px; right: 110px;">SL</div>
+        <div class="tool-box" style="bottom: 520px; left: 110px;">DB</div>
+        <div class="tool-box" style="bottom: 520px; right: 110px;">🔍</div>
+        <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
+          <line x1="540" y1="860" x2="175" y2="390" stroke="#ef4444" stroke-width="2" stroke-dasharray="10 8" opacity="0.35"/>
+          <line x1="540" y1="860" x2="905" y2="390" stroke="#ef4444" stroke-width="2" stroke-dasharray="10 8" opacity="0.35"/>
+          <line x1="540" y1="1040" x2="175" y2="1510" stroke="#ef4444" stroke-width="2" stroke-dasharray="10 8" opacity="0.35"/>
+          <line x1="540" y1="1040" x2="905" y2="1510" stroke="#ef4444" stroke-width="2" stroke-dasharray="10 8" opacity="0.35"/>
+        </svg>
+        <div class="s2-text">
+          <h2>工具各自为政</h2>
+          <p>连接混乱，没有统一标准</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scene 3: Solution -->
+    <div id="scene3" class="scene" data-layout-allow-overflow>
+      <div class="grid-bg"></div>
+      <div class="s3-content">
+        <div class="s3-mcp-core"><span>MCP</span></div>
+        <div class="s3-tool-box" style="top: 280px; left: 130px;">📁</div>
+        <div class="s3-tool-box" style="top: 280px; right: 130px;">🔧</div>
+        <div class="s3-tool-box" style="bottom: 560px; left: 130px;">💬</div>
+        <div class="s3-tool-box" style="bottom: 560px; right: 130px;">🌐</div>
+        <svg class="s3-connectors">
+          <line x1="540" y1="850" x2="190" y2="400"/>
+          <line x1="540" y1="850" x2="890" y2="400"/>
+          <line x1="540" y1="1070" x2="190" y2="1520"/>
+          <line x1="540" y1="1070" x2="890" y2="1520"/>
+        </svg>
+        <div class="s3-primitives">
+          <div class="primitive-tag tag-resources">Resources</div>
+          <div class="primitive-tag tag-tools">Tools</div>
+          <div class="primitive-tag tag-prompts">Prompts</div>
+        </div>
+        <div class="s3-text">
+          <h2>一个协议</h2>
+          <p>统一连接所有外部能力</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scene 4: Architecture -->
+    <div id="scene4" class="scene" data-layout-allow-overflow>
+      <div class="grid-bg"></div>
+      <div class="s4-content">
+        <div class="arch-row">
+          <div class="arch-node">
+            <div class="arch-icon host-box">💻</div>
+            <div class="arch-label">Host</div>
+            <div class="arch-sub">AI 应用</div>
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-node">
+            <div class="arch-icon client-box">⚡</div>
+            <div class="arch-label">Client</div>
+            <div class="arch-sub">1:1 连接</div>
+          </div>
+          <div class="arch-arrow">↔</div>
+          <div class="arch-node">
+            <div class="arch-icon server-box">🖥️</div>
+            <div class="arch-label">Server</div>
+            <div class="arch-sub">工具服务</div>
+          </div>
+        </div>
+        <div class="jsonrpc-tag">JSON-RPC 2.0</div>
+        <div class="s4-end">
+          <h2>开放标准</h2>
+          <p>无限可能</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+    var tl = gsap.timeline({ paused: true });
+
+    // Ambient: glow breathing (scene 1 only, 0-2s)
+    tl.fromTo(".glow-center",
+      { scale: 0.9, opacity: 0.5 },
+      { scale: 1.2, opacity: 1, duration: 1.4, yoyo: true, repeat: 1, ease: "sine.inOut" }, 0);
+
+    // === SCENE 1 ENTRANCES ===
+    tl.fromTo("#scene1 .s1-title",
+      { y: 80, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 0.15);
+    tl.fromTo("#scene1 .s1-en",
+      { opacity: 0, letterSpacing: "0.3em" },
+      { opacity: 1, letterSpacing: "0.12em", duration: 0.6, ease: "power2.out" }, 0.4);
+    tl.fromTo("#scene1 .s1-sub",
+      { y: 50, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 0.6);
+    tl.fromTo("#scene1 .s1-tagline",
+      { y: 30, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.5, ease: "power2.out" }, 0.85);
+
+    // Transition 1→2: Zoom Through at T=1.7
+    var T12 = 1.7;
+    tl.to("#scene1", { scale: 2.2, opacity: 0, filter: "blur(10px)", duration: 0.4, ease: "power3.in" }, T12);
+    tl.fromTo("#scene2",
+      { scale: 0.5, opacity: 0, filter: "blur(10px)" },
+      { scale: 1, opacity: 1, filter: "blur(0px)", duration: 0.4, ease: "power3.out" }, T12 + 0.12);
+
+    // === SCENE 2 ENTRANCES ===
+    tl.fromTo("#scene2 .s2-ai-core",
+      { scale: 0.5, opacity: 0 },
+      { scale: 1, opacity: 1, duration: 0.5, ease: "elastic.out(1, 0.6)" }, 2.05);
+    tl.fromTo("#scene2 .tool-box",
+      { scale: 0, opacity: 0 },
+      { scale: 1, opacity: 1, duration: 0.4, stagger: 0.08, ease: "back.out(1.5)" }, 2.2);
+    tl.fromTo("#scene2 svg line",
+      { strokeDashoffset: 300, opacity: 0 },
+      { strokeDashoffset: 0, opacity: 0.35, duration: 0.6, stagger: 0.06, ease: "power2.out" }, 2.4);
+    tl.fromTo("#scene2 .s2-text h2",
+      { y: 40, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 2.55);
+    tl.fromTo("#scene2 .s2-text p",
+      { y: 30, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.45, ease: "power2.out" }, 2.75);
+
+    // Deterministic chaos wobble
+    tl.to("#scene2 .tool-box:nth-child(2)", { x: -6, y: 5, duration: 0.25, yoyo: true, repeat: 5, ease: "sine.inOut" }, 2.9);
+    tl.to("#scene2 .tool-box:nth-child(3)", { x: 5, y: -4, duration: 0.28, yoyo: true, repeat: 5, ease: "sine.inOut" }, 3.0);
+    tl.to("#scene2 .tool-box:nth-child(4)", { x: -4, y: -6, duration: 0.22, yoyo: true, repeat: 6, ease: "sine.inOut" }, 3.05);
+    tl.to("#scene2 .tool-box:nth-child(5)", { x: 6, y: 4, duration: 0.26, yoyo: true, repeat: 5, ease: "sine.inOut" }, 3.1);
+
+    // Transition 2→3: Blur Crossfade at T=3.6
+    var T23 = 3.6;
+    tl.to("#scene2", { opacity: 0, filter: "blur(12px)", duration: 0.35, ease: "power2.in" }, T23);
+    tl.fromTo("#scene3",
+      { opacity: 0, filter: "blur(12px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.4, ease: "power2.out" }, T23 + 0.08);
+
+    // === SCENE 3 ENTRANCES ===
+    tl.fromTo("#scene3 .s3-mcp-core",
+      { scale: 0.3, opacity: 0 },
+      { scale: 1, opacity: 1, duration: 0.6, ease: "elastic.out(1, 0.5)" }, 4.0);
+    tl.fromTo("#scene3 .s3-tool-box",
+      { scale: 0, opacity: 0 },
+      { scale: 1, opacity: 1, duration: 0.4, stagger: 0.08, ease: "back.out(1.5)" }, 4.25);
+    tl.fromTo("#scene3 .s3-connectors line",
+      { strokeDashoffset: 400, opacity: 0 },
+      { strokeDashoffset: 0, opacity: 0.5, duration: 0.5, stagger: 0.06, ease: "power2.out" }, 4.4);
+    tl.fromTo("#scene3 .primitive-tag",
+      { y: 30, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.4, stagger: 0.1, ease: "power3.out" }, 4.6);
+    tl.fromTo("#scene3 .s3-text h2",
+      { y: 50, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, 4.8);
+    tl.fromTo("#scene3 .s3-text p",
+      { y: 30, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.45, ease: "power2.out" }, 5.05);
+
+    // Ambient: MCP pulse glow
+    tl.fromTo("#scene3 .s3-mcp-core",
+      { boxShadow: "0 0 40px rgba(0,212,255,0.15)" },
+      { boxShadow: "0 0 100px rgba(0,212,255,0.45)", duration: 0.7, yoyo: true, repeat: 2, ease: "sine.inOut" }, 5.3);
+
+    // Transition 3→4: Push Slide at T=6.6
+    var T34 = 6.6;
+    tl.to("#scene3", { x: -1080, duration: 0.45, ease: "power3.inOut" }, T34);
+    tl.fromTo("#scene4",
+      { x: 1080, opacity: 1 },
+      { x: 0, duration: 0.45, ease: "power3.inOut" }, T34);
+
+    // === SCENE 4 ENTRANCES ===
+    tl.fromTo("#scene4 .arch-node",
+      { y: 60, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.5, stagger: 0.12, ease: "power3.out" }, 7.05);
+    tl.fromTo("#scene4 .arch-arrow",
+      { opacity: 0, scale: 0.5 },
+      { opacity: 1, scale: 1, duration: 0.35, stagger: 0.1, ease: "back.out(1.5)" }, 7.35);
+    tl.fromTo("#scene4 .jsonrpc-tag",
+      { scaleX: 0, opacity: 0 },
+      { scaleX: 1, opacity: 1, duration: 0.4, ease: "power3.out" }, 7.6);
+    tl.fromTo("#scene4 .s4-end h2",
+      { y: 50, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, 7.95);
+    tl.fromTo("#scene4 .s4-end p",
+      { y: 30, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.45, ease: "power2.out" }, 8.2);
+
+    // Final fade out (last scene only)
+    tl.to("#scene4", { opacity: 0, duration: 0.5, ease: "power2.in" }, 9.5);
+
+    // Visibility hard kills after scene exits
+    tl.set("#scene1", { visibility: "hidden" }, 2.15);
+    tl.set("#scene2", { visibility: "hidden" }, 4.0);
+    tl.set("#scene3", { visibility: "hidden" }, 7.1);
+    tl.set("#scene4", { visibility: "hidden" }, 10.0);
+
+    window.__timelines["mcp-explainer"] = tl;
+  </script>
+</body>
+</html>
